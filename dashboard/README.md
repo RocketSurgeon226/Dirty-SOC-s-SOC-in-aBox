@@ -11,10 +11,10 @@ From the repo root, in a virtual environment (this avoids the "externally manage
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate              # Windows: .venv\Scripts\activate
+source .venv/bin/activate              # if Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python3 dashboard/app.py --demo        # fake data, works on any computer
+python3 dashboard/app.py --demo        # this is for the fake data, works on any computer
 ```
 
 Open http://localhost:8080. The pill at the top right says "Demo data".
