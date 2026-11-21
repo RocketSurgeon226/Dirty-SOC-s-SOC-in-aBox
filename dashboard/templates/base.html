@@ -14,9 +14,35 @@
       if (t !== "light" && t !== "dark") t = "light";   // light unless someone picks dark: easier for most to read
       document.documentElement.setAttribute("data-theme", t);
     })();
+    //Welcome screen: once per visit (browser session), unless someone ticked "don't show again"
+    (function () {
+      var skip = false;
+      try {
+        skip = localStorage.getItem("welcome-hide") === "1" || sessionStorage.getItem("welcome-seen") === "1";
+      } catch (e) {}
+      if (!skip) document.documentElement.setAttribute("data-welcome", "");
+    })();
   </script>
 </head>
 <body data-page="{% block page %}alerts{% endblock %}">
+
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome-card">
+    <svg class="welcome-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    <h1 id="welcome-title">Welcome to SOC-In-a-Box</h1>
+    <p class="welcome-lead">Your home network's security guard. It quietly watches the traffic in your home and tells you, in plain words, when something looks wrong.</p>
+    <ul class="welcome-points">
+      <li><strong>Home</strong> shows your network's health and anything that needs your attention.</li>
+      <li><strong>Devices</strong> lists everything connected, so you can name the ones you recognize.</li>
+      <li><strong>History</strong> keeps past alerts, and <strong>What we see</strong> explains what is (and isn't) collected.</li>
+    </ul>
+    <p class="welcome-note small muted">Every alert comes with one simple thing you can do about it. No security experience needed.</p>
+    <div class="welcome-actions">
+      <label class="welcome-hide small"><input type="checkbox" id="welcome-hide"> Don't show this again</label>
+      <button class="btn btn-primary welcome-go" id="welcome-go" type="button">Get started</button>
+    </div>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
