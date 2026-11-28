@@ -2,7 +2,7 @@
 
 **Window:** Thu, Nov 19, 4:22 PM CST to Thu, Nov 26, 4:22 PM CST (7 days)
 **Network:** Adam's apartment. The switch mirrors the PC port and the Wi-Fi access point to the Pi. The apartment was mostly empty that week, so this measures always-on devices, not a busy household.
-**Setup:** No rule tuning during the week. Hourly ET Open and feed updates were left on (53,577 rules at the start, 53,611 at the end).
+**Setup:** No rule tuning during the week. Hourly ET Open rule updates ran normally (53,577 rules at the start, 53,611 at the end). The URLhaus malicious domain and IP lists were frozen at Oct 21. abuse.ch retired both download links (HTTP 410), and the hourly refresh failed every run after that, so the malicious-contact detector used Oct 21 lists all week. That doesn't change this result, since a clean network shouldn't produce malicious-contact cards.
 **Proposal target:** fewer than 5 unexplained alerts per day after tuning.
 
 ## Result
@@ -36,6 +36,7 @@ By category: outbound volume 9, port scan 1. There were no tracker DNS, new devi
 | Port scan (`sensor/suricata/rules/port_scan.rules`) | Adam | Counts 30 SYNs in 10 s to any port, so app bursts to one service look like scans. A slow `nmap -T2` scan stayed under the threshold. | Skip common home-service ports. Add a slow-sweep rule (100 SYNs in 60 s). |
 | Outbound volume | Brady | The ratio alone fires on streaming acknowledgments and on small uploads (11 MB). | Skip download-heavy devices (`bytes_toserver` vs `bytes_toclient`). Add a minimum size. |
 | Tracker DNS | Caleb | No cards at more than 20 lookups in 5 minutes all week. | Set the threshold using this baseline's data. |
+| URLhaus feed (`threat_intel/feeds.yaml`) | Caleb | Both download links return 410 Gone since about Oct 21, so the lists are stale and nothing warned anyone. | Switch to the authenticated abuse.ch downloads (free Auth-Key, kept out of the repo). Add a warning when the lists are more than 2 days old. |
 
 After tuning, a short re-run (2–3 days) will give the "after tuning" number.
 
