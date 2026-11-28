@@ -1,0 +1,9 @@
+    281 ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+     49 SURICATA HTTP Request unrecognized authorization method
+      7 ET INFO GNU/Linux APT User-Agent Outbound likely related to package management
+      5 SURICATA STREAM excessive retransmissions
+      4 SURICATA HTTP Response excessive header repetition
+      4 ET INFO Session Traversal Utilities for NAT (STUN Binding Response)
+      4 ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+      2 ET INFO DNS Query to Cloudflare Page Developer Domain (pages .dev)
+      1 ET INFO Observed Cloudflare Page Developer Domain (pages .dev in TLS SNI)

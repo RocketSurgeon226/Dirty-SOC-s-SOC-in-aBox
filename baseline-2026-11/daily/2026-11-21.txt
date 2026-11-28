@@ -1,0 +1,14 @@
+    144 ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+     51 SURICATA HTTP Request unrecognized authorization method
+      9 ET INFO GNU/Linux APT User-Agent Outbound likely related to package management
+      7 ET INFO DNS Query to Cloudflare Page Developer Domain (pages .dev)
+      6 SURICATA STREAM excessive retransmissions
+      3 SURICATA STREAM Packet with invalid ack
+      3 SURICATA STREAM ESTABLISHED packet out of window
+      3 SURICATA STREAM ESTABLISHED invalid ack
+      2 SURICATA HTTP Response excessive header repetition
+      2 ET INFO Session Traversal Utilities for NAT (STUN Binding Response)
+      2 ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+      1 SURICATA STREAM Packet with invalid timestamp
+      1 SURICATA STREAM FIN out of window
+      1 SURICATA STREAM FIN invalid ack

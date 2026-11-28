@@ -1,0 +1,30 @@
+   1764 ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+   1705 ET INFO Session Traversal Utilities for NAT (STUN Binding Response)
+    182 ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+     72 ET DOS Possible SSDP Amplification Scan in Progress
+     56 ET INFO Tailscale DERP Relay Server in TLS SNI
+     40 ET USER_AGENTS Go HTTP Client User-Agent
+     40 ET INFO Go-http-client User-Agent Observed Outbound
+     38 SURICATA STREAM excessive retransmissions
+     37 SURICATA HTTP Response excessive header repetition
+     12 ET P2P MS WUDO Peer Sync
+      8 ET INFO Observed Discord Domain (discord .com in TLS SNI)
+      7 SURICATA STREAM Packet with invalid timestamp
+      7 ET INFO Windows Update P2P Activity
+      5 ET INFO Tailscale Control Pane in TLS SNI
+      5 ET INFO Observed Discord Service Domain (discord .com) in TLS SNI
+      5 ET INFO Observed Discord Domain (discordapp .com in TLS SNI)
+      4 SURICATA HTTP Request unrecognized authorization method
+      4 ET INFO Microsoft Connection Test
+      4 ET INFO Android Device Connectivity Check
+      3 ET INFO Observed Discord Service Domain (gateway .discord .gg) in TLS SNI
+      3 ET INFO Observed Discord Domain in DNS Lookup (discord .com)
+      3 ET INFO Observed Discord Domain in DNS Lookup (discordapp .com)
+      3 ET INFO Discord Chat Service Domain in DNS Lookup (discord .com)
+      2 SURICATA STREAM TIMEWAIT ACK with wrong seq
+      2 ET INFO Discord Chat Service Domain in DNS Lookup (gateway .discord .gg)
+      1 SURICATA STREAM ESTABLISHED SYNACK resend with different ACK
+      1 SURICATA Applayer Wrong direction first Data
+      1 SOCBOX Plaintext HTTP Basic Auth
+      1 ET INFO Python BaseHTTP ServerBanner
+      1 ET INFO Outgoing Basic Auth Base64 HTTP Password detected unencrypted
