@@ -1,9 +1,16 @@
 # Owner: Adam — Custom rules for port scan detection (thresholds, Nmap-style scans).
 # SID block 9100000-9100999. The source is "any" so scans from the internet and from a
-# compromised device inside the home are both caught. Tune the count/seconds values after
-# the seven-day clean-traffic baseline.
+# compromised device inside the home are both caught.
+#
+# Tuned after the Nov 19-26 baseline: the SYN-sweep rules skip common home-service ports
+# (DNS, web, the dashboard, [Adam's Personal Services: Jellyfin, Immich, Proxmox]), because a Jellyfin app opening 30+
+# connections to port 8096 in 10 seconds was flagged as a scan. A real scan of ports 1-1000
+# still hits hundreds of other ports. The slow rule catches nmap -T2 (about 2.5 probes a
+# second), which stayed under 30 in 10 seconds. nmap -T1 and -T0 are still too slow to catch.
 
-alert tcp any any -> $HOME_NET any (msg:"SOCBOX Port scan - TCP SYN sweep"; flow:stateless; flags:S,12; threshold:type both, track by_src, count 30, seconds 10; classtype:attempted-recon; sid:9100001; rev:1;)
+alert tcp any any -> $HOME_NET ![53,80,443,2283,8006,8080,8096,8920] (msg:"SOCBOX Port scan - TCP SYN sweep"; flow:stateless; flags:S,12; threshold:type both, track by_src, count 30, seconds 10; classtype:attempted-recon; sid:9100001; rev:2;)
+
+alert tcp any any -> $HOME_NET ![53,80,443,2283,8006,8080,8096,8920] (msg:"SOCBOX Port scan - slow TCP SYN sweep"; flow:stateless; flags:S,12; threshold:type both, track by_src, count 100, seconds 60; classtype:attempted-recon; sid:9100007; rev:1;)
 
 alert tcp any any -> $HOME_NET any (msg:"SOCBOX Port scan - TCP FIN scan"; flow:stateless; flags:F,12; threshold:type both, track by_src, count 10, seconds 10; classtype:attempted-recon; sid:9100002; rev:1;)
 
