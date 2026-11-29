@@ -315,6 +315,30 @@ def grade_for(score):
             return grade
     return "F"
 
+def urlhaus_feed_health(now=None):
+    """Report URLhaus indicator freshness for the dashboard; never expose credentials."""
+    now = now or datetime.now(timezone.utc)
+    status_path = os.path.join(os.path.dirname(HERE), "threat_intel", "feed_status.json")
+    try:
+        with open(status_path, "r", encoding="utf-8") as f:
+            status = json.load(f)
+        raw = status.get("urlhaus_last_success")
+        updated = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if updated.tzinfo is None:
+            updated = updated.replace(tzinfo=timezone.utc)
+        age = max(0.0, (now - updated.astimezone(timezone.utc)).total_seconds())
+        return {
+            "last_success": updated.astimezone(timezone.utc).isoformat(),
+            "age_hours": round(age / 3600, 1),
+            "stale": age > 48 * 3600,
+            "warning": "URLhaus threat-intelligence lists have not updated in more than 48 hours." if age > 48 * 3600 else None,
+        }
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {
+            "last_success": None, "age_hours": None, "stale": True,
+            "warning": "URLhaus threat-intelligence lists have no recorded successful update.",
+        }
+
 
 def build_state(demo, eve_path):
     now = datetime.now(timezone.utc)

@@ -799,6 +799,12 @@ function renderNotice() {
       "If this message doesn't go away, " + RESTART_TIP.charAt(0).toLowerCase() + RESTART_TIP.slice(1);
     details.push("Analysis service: " + problem + ". Showing basic Suricata alerts instead.");
   }
+  var feedWarning = state.urlhaus_feeds && state.urlhaus_feeds.warning;
+  if (feedWarning) {
+    message = message ? message + " " + feedWarning : feedWarning;
+    details.push("URLhaus last successful update: " + (state.urlhaus_feeds.last_success || "not recorded") +
+      ". Feed lists older than 48 hours are considered stale.");
+  }
   n.textContent = "";
   n.hidden = !message;
   if (!message) return;
