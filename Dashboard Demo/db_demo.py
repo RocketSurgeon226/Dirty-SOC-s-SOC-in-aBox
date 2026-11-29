@@ -2,7 +2,7 @@
 
 Run it from the repo root before each reviewer (needs only: pip install flask pyyaml):
 
-    python make_test_db.py          # rebuild the cards, then start the dashboard
+    python db_demo.py          # rebuild the cards, then start the dashboard
     open http://localhost:8080       # Ctrl+C in the terminal stops it
 
 Every run deletes the old copy and rebuilds it, so each reviewer starts with the same 6 open
