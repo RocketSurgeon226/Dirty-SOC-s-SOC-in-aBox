@@ -76,7 +76,10 @@ class TrackerDnsSettings:
 class OutboundVolumeSettings:
     multiplier: float = 3.0
     baseline_window_minutes: int = 60
-    min_bytes: int = 10_000_000
+    min_bytes: int = 50_000_000
+    #Skip a device that received >= download_ratio x what it sent in the same
+    #window (streaming/downloads). 0 turns the check off.
+    download_ratio: float = 1.0
 
 
 @dataclass
@@ -245,5 +248,7 @@ def _validate(s: Settings) -> None:
         )
     if s.detectors.outbound_volume.min_bytes < 0:
         raise ConfigError("detectors.outbound_volume.min_bytes must be 0 or more")
+    if s.detectors.outbound_volume.download_ratio < 0:
+        raise ConfigError("detectors.outbound_volume.download_ratio must be 0 or more")
     if not 1 <= s.dashboard.port <= 65535:
         raise ConfigError(f"dashboard.port must be 1-65535, got {s.dashboard.port}")

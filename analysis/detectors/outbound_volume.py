@@ -13,8 +13,11 @@ Usage:
 Per home device, outbound bytes go into one-minute buckets. Alert when the
 last RECENT_MINUTES total is > multiplier x the average same-length total over
 the baseline window before it, AND >= min_bytes (so 3x almost nothing from a
-quiet device doesn't alert). No alerts until a device has a full baseline
-window of history.
+quiet device doesn't alert), AND the device is not download-heavy: if it
+received >= download_ratio x what it sent in the same recent window, the
+upload is just the request/ACK side of a big download (streaming, game
+updates) and is skipped. No alerts until a device has a full baseline window
+of history.
 
 Flow records are written when a flow ends, so a long upload lands all at once;
 fine for "far more than usual", and dedup keeps a sustained burst to one card.
@@ -38,11 +41,14 @@ class OutboundVolumeDetector:
     def __init__(self, settings: OutboundVolumeSettings, network: NetworkSettings) -> None:
         self.multiplier = settings.multiplier
         self.min_bytes = settings.min_bytes
+        self.download_ratio = settings.download_ratio
         self.baseline_buckets = math.ceil(settings.baseline_window_minutes * 60 / BUCKET_SECONDS)
         self.recent_buckets = math.ceil(RECENT_MINUTES * 60 / BUCKET_SECONDS)
         self.network = network
         #device ip -> {bucket number: bytes}
         self._buckets: dict[str, dict[int, int]] = defaultdict(dict)
+        #device ip -> {bucket number: bytes received}, same buckets as above
+        self._received: dict[str, dict[int, int]] = defaultdict(dict)
         self._first_bucket: dict[str, int] = {}
         self._macs: dict[str, str] = {}
 
@@ -59,24 +65,36 @@ class OutboundVolumeDetector:
         #Suricata's "src" is whoever opened the flow. Outbound bytes are what
         #the home side sent: to_server if it opened the flow, to_client if not.
         if src_home and not dest_home:
-            device, sent, mac = src, flow.get("bytes_toserver"), ether.get("src_mac")
+            device, mac = src, ether.get("src_mac")
+            sent, received = flow.get("bytes_toserver"), flow.get("bytes_toclient")
         elif dest_home and not src_home:
-            device, sent, mac = dest, flow.get("bytes_toclient"), ether.get("dest_mac")
+            device, mac = dest, ether.get("dest_mac")
+            sent, received = flow.get("bytes_toclient"), flow.get("bytes_toserver")
         else:
             return None  # internal-only or internet-only traffic
 
         if not isinstance(sent, int) or sent <= 0:
             return None
         when = _parse_dt(event.get("timestamp") or flow.get("end"))
-        return self.add_bytes(device, sent, when, mac=mac)
+        if not isinstance(received, int) or received < 0:
+            received = 0
+        return self.add_bytes(device, sent, when, mac=mac, received=received)
 
     def add_bytes(
-        self, device_ip: str, nbytes: int, when: datetime, mac: Optional[str] = None
+        self,
+        device_ip: str,
+        nbytes: int,
+        when: datetime,
+        mac: Optional[str] = None,
+        received: int = 0,
     ) -> Optional[Alert]:
-        """Record `nbytes` sent by `device_ip` at `when`, then check for a spike."""
+        """Record `nbytes` sent (and `received`) by `device_ip` at `when`, then check for a spike."""
         bucket = int(when.timestamp()) // BUCKET_SECONDS
         buckets = self._buckets[device_ip]
         buckets[bucket] = buckets.get(bucket, 0) + nbytes
+        rx = self._received[device_ip]
+        if received:
+            rx[bucket] = rx.get(bucket, 0) + received
         self._first_bucket.setdefault(device_ip, bucket)
         if mac:
             try:
@@ -84,6 +102,7 @@ class OutboundVolumeDetector:
             except ValueError:
                 pass
         self._prune(buckets, bucket)
+        self._prune(rx, bucket)
         return self._check(device_ip, bucket, when)
 
     def _check(self, device_ip: str, now_bucket: int, when: datetime) -> Optional[Alert]:
@@ -101,6 +120,10 @@ class OutboundVolumeDetector:
         if recent < self.min_bytes or recent <= self.multiplier * baseline:
             return None
 
+        recent_received = sum(b for n, b in self._received[device_ip].items() if n >= recent_start)
+        if self.download_ratio > 0 and recent_received >= self.download_ratio * recent:
+            return None  # download-heavy: the "upload" is the other half of a big download
+
         return Alert(
             category=Category.OUTBOUND_VOLUME,
             source=AlertSource.PYTHON,
@@ -111,6 +134,7 @@ class OutboundVolumeDetector:
                 "direction": "outbound",
                 "home_ip": device_ip,
                 "recent_bytes": recent,
+                "recent_received_bytes": recent_received,
                 "recent_minutes": RECENT_MINUTES,
                 "baseline_bytes": round(baseline),
                 "ratio": round(recent / baseline, 1) if baseline else None,

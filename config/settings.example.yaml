@@ -40,9 +40,13 @@ detectors:
     #baseline over baseline_window_minutes.
     multiplier: 3.0
     baseline_window_minutes: 60
-    #Ignore devices sending less than this much, so a device that is
-    #usually silent doesn't alert on a few kilobytes.
-    min_bytes: 10000000
+    #Ignore devices sending less than this much in 5 minutes, so normal
+    #PC/phone bursts (cloud sync, video calls) don't alert. 50 MB.
+    min_bytes: 50000000
+    #Skip download-heavy devices: if a device received at least this many
+    #times what it sent in the same 5 minutes, it's streaming/downloading,
+    #not uploading. Set 0 to turn this check off.
+    download_ratio: 1.0
   new_device:
     enabled: true
 
