@@ -68,7 +68,7 @@ class DedupSettings:
 
 @dataclass
 class TrackerDnsSettings:
-    max_queries: int = 20
+    max_queries: int = 15
     window_minutes: int = 5
 
 
