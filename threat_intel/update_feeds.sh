@@ -38,6 +38,9 @@ fetch "$BASE/$URL_FILE" "$TMP/urlhaus-urls.txt"
 valid_text_export "$TMP/urlhaus-hosts.txt"
 valid_text_export "$TMP/urlhaus-urls.txt"
 
+# Normalize Windows CRLF exports before parsing
+sed -i 's/\r$//' "$TMP/urlhaus-hosts.txt" "$TMP/urlhaus-urls.txt
+
 # Hostfile format: IP hostname [aliases]. Keep only domain names.
 awk ' /^[[:space:]]*#/ {next} NF >= 2 {for (i=2; i<=NF; i++) {d=tolower($i); if (d !~ /^localhost$/ && d !~ /^[0-9.]+$/ && d !~ /^\[/ && d ~ /^[a-z0-9._-]+$/) print d}}' \
   "$TMP/urlhaus-hosts.txt" | sed 's/\.$//' | sort -u > "$TMP/malicious_domains.txt"
