@@ -426,6 +426,7 @@ def build_state(demo, eve_path):
         "handled": handled,
         "devices": devices,
         "health": health,
+        "urlhaus_feeds": None if demo else urlhaus_feed_health(now),
     }
 
 
