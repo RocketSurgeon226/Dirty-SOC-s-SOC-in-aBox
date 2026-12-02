@@ -36,11 +36,28 @@ var DEVICE_KIND = { "device-tv": "smart TV", "device-gamepad-2": "game console",
                     "device-laptop": "computer", "speaker": "smart speaker", "router": "home router",
                     "printer": "printer", "camera": "camera", "tablet": "tablet", "bulb": "smart plug or light" };
 
+// The question asked at the end, by alert category. Each one keeps the same friendly,
+// plain-language ask; only the part about what's worth explaining changes. "{kind}" becomes
+// the generic device word above. Anything not listed uses ASK_DEFAULT.
+var ASK_DEFAULT = "Can you explain what this means in plain language, without jargon, and walk me through what to do, step by step?";
+var ASK_BY_CATEGORY = {
+  malicious_contact: "Can you explain in plain language, without jargon, what it means when a {kind} connects to a website " +
+    "known to be unsafe, and walk me through, step by step, how to check it and make sure it's safe to use again?",
+  plaintext_credentials: "Can you explain in plain language, without jargon, why it matters that a password was sent " +
+    "without being protected, and walk me through, step by step, how to change it and keep my sign-ins safe from now on?",
+  port_scan: "Can you explain in plain language, without jargon, why a {kind} might be checking other devices on my " +
+    "home Wi-Fi, how I can tell whether it's harmless, and walk me through what to do, step by step?",
+  outbound_volume: "Can you explain in plain language, without jargon, what could make a {kind} send a lot of data " +
+    "out of my home, how I can tell whether that's normal, and walk me through what to do, step by step?",
+  tracker_dns: "Can you explain in plain language, without jargon, what it means when a {kind} shares information " +
+    "with companies that follow what I do online, and walk me through, step by step, how to turn that off on it?"
+};
+
 function stillNeedHelp(a) {
   var kind = DEVICE_KIND[a.device_icon] || "device";
+  var ask = (ASK_BY_CATEGORY[a.category] || ASK_DEFAULT).replace(/\{kind\}/g, kind);
   var question = "My home network security monitor showed this alert about a " +
-    kind + ": \u201c" + a.description + "\u201d It suggested: \u201c" + a.action + "\u201d " +
-    "Can you explain what this means in plain language, without jargon, and walk me through what to do, step by step?";
+    kind + ": \u201c" + a.description + "\u201d It suggested: \u201c" + a.action + "\u201d " + ask;
   var box = el("div", "still-help");
   var link = el("a", "btn btn-got", "Still need help? Ask AI \u2197");
   link.href = AI_HELP_URL + encodeURIComponent(question);
