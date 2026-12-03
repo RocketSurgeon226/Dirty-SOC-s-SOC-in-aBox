@@ -38,7 +38,7 @@
     align-items: center; gap: .75rem; flex-wrap: wrap; }
   .brand { font-weight: 600; display: flex; align-items: center; gap: .4rem; }
   .tagline { font-size: .85rem; color: var(--topbar-text); flex: 1; }
-  .pill { font-size: .75rem; padding: .2rem .65rem; border-radius: 999px; background: var(--topbar-soft); color: #dfe4ec;
+  .pill { font-size: .75rem; padding: .2rem .65rem; border-radius: 3px; background: var(--topbar-soft); color: #dfe4ec;
     display: inline-flex; align-items: center; gap: .35rem; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #8a94a3; }
   .pill.live .dot { background: var(--green-line); }
@@ -215,11 +215,11 @@
   .topbar-inner nav a:hover { color: #fff; }
   .topbar-inner nav a[aria-current="page"] { background: var(--topbar-soft); color: #fff; }
   .theme-toggle { display: inline-flex; align-items: center; gap: .35rem; background: transparent; color: var(--topbar-text);
-    border: 1px solid var(--topbar-soft); border-radius: 999px; font-family: inherit; font-size: .75rem;
+    border: 1px solid var(--topbar-soft); border-radius: 3px; font-family: inherit; font-size: .75rem;
     padding: .2rem .65rem; cursor: pointer; }
   .theme-toggle:hover { color: #fff; border-color: var(--topbar-text); }
   .theme-toggle svg.icon { width: 15px; height: 15px; }
-  .nav-count { background: var(--amber-line); color: #fff; border-radius: 999px; font-size: .7rem; padding: 0 .4rem; margin-left: .3rem; }
+  .nav-count { background: var(--amber-line); color: #fff; border-radius: 3px; font-size: .7rem; padding: 0 .4rem; margin-left: .3rem; }
   svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
     stroke-linecap: round; stroke-linejoin: round; }
   .brand svg.icon { width: 20px; height: 20px; }
