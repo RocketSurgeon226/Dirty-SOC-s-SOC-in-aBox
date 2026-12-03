@@ -57,12 +57,12 @@
   
   .alert-list { display: flex; flex-direction: column; gap: .9rem; }
   /* Each card is filled with its severity color, with rounded corners all the way round. */
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.3rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; padding: 1.1rem 1.3rem; }
   .card.severity-high { background: var(--red-bg); border-color: var(--red-border); }
   .card.severity-medium { background: var(--amber-bg); border-color: var(--amber-border); }
   .card.severity-low { background: var(--green-bg); border-color: var(--green-border); }
   .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
-  .badge { font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: var(--radius); }
+  .badge { font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 2px; }
   .badge-high { background: var(--red-fg); color: var(--on-badge); }
   .badge-medium { background: var(--amber-fg); color: var(--on-badge); }
   .badge-low { background: var(--green-fg); color: var(--on-badge); }
@@ -223,6 +223,7 @@
   svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
     stroke-linecap: round; stroke-linejoin: round; }
   .brand svg.icon { width: 20px; height: 20px; }
+  .brand img.logo { width: 28px; height: 28px; display: block; }
   
   /* --- devices and setup pages --- */
   .page-narrow { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
