@@ -868,6 +868,39 @@ if (themeBtn) {
 }
 renderThemeToggle();
 
+//Welcome screen: base.html decides before the page draws whether to show it (data-welcome)
+(function () {
+  var root = document.documentElement;
+  var box = byId("welcome");
+  if (!box || !root.hasAttribute("data-welcome")) return;
+  var go = byId("welcome-go");
+  var hide = byId("welcome-hide");
+  var before = document.activeElement;
+
+  function close() {
+    try {
+      sessionStorage.setItem("welcome-seen", "1");
+      if (hide && hide.checked) localStorage.setItem("welcome-hide", "1");
+    } catch (e) {}   //storage can be blocked; it just shows again next time
+    root.removeAttribute("data-welcome");
+    document.removeEventListener("keydown", onKey);
+    if (before && before.focus) before.focus();
+  }
+  function onKey(e) {
+    if (e.key === "Escape") { close(); return; }
+    if (e.key === "Tab") {   //keep keyboard focus inside the welcome screen while it's open
+      var items = [hide, go].filter(Boolean);
+      var i = items.indexOf(document.activeElement);
+      e.preventDefault();
+      items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
+    }
+  }
+  go.addEventListener("click", close);
+  box.addEventListener("click", function (e) { if (e.target === box) close(); });
+  document.addEventListener("keydown", onKey);
+  go.focus();
+})();
+
 // ---- Talking to the server ----------------------------------------------------------
 
 function refresh() {

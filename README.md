@@ -178,6 +178,17 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now suricata socbox-analysis socbox-dashboard
 ```
 
+Optional: to let Claude reword alerts (set `llm.enabled: true` in `config/settings.yaml`), give the analysis service your API key. The key stays in a root-only file on the Pi and never goes in git:
+
+```bash
+sudo mkdir -p /etc/soc-in-a-box
+sudo sh -c 'umask 077; printf "ANTHROPIC_API_KEY=%s\n" "PASTE-YOUR-KEY-HERE" > /etc/soc-in-a-box/secrets.env'
+sudo systemctl restart socbox-analysis
+journalctl -u socbox-analysis -n 20    # no "ANTHROPIC_API_KEY isn't set" warning means it worked
+```
+
+Without the file, alerts use the written templates.
+
 Wait about 2 minutes for Suricata to load its rules, then install the hourly threat-intel refresh:
 
 ```bash

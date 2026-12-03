@@ -5,6 +5,8 @@ After=suricata.service
 [Service]
 User=dirtysocs
 WorkingDirectory=/opt/soc-in-a-box
+#Optional Claude API key (ANTHROPIC_API_KEY=...). The "-" means it still starts without the file.
+EnvironmentFile=-/etc/soc-in-a-box/secrets.env
 ExecStart=/opt/soc-in-a-box/.venv/bin/python -m analysis.main
 Restart=on-failure
 
