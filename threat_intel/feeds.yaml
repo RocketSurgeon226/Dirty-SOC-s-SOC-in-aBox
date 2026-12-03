@@ -1,1 +1,6 @@
-# Owner: Caleb — Feed sources and update cadence.
+# Owner: Caleb — Authenticated URLhaus indicator exports.
+# The Auth-Key is supplied separately through URLHAUS_AUTH_KEY.
+# Suricata rules: ET Open only, managed by suricata-update.
+feeds:
+  urlhaus_domains: hostfile.txt
+  urlhaus_urls: urls_recent.txt

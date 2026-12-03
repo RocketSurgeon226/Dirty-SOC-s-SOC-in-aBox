@@ -1,0 +1,17 @@
+Thu Nov 19 04:06:28 PM CST 2026
+2026-11-17 14:35:46
+throttled=0x50000
+7463
+5759256 Merge pull request #5 from RocketSurgeon226/brady/port-scan-direction
+active
+-rw-r--r-- 1 root root 46235235 2026-11-19_16:05:36 /var/lib/suricata/rules/suricata.rules
+53577
+22
+malicious_contact|2
+new_device|22
+outbound_volume|47
+plaintext_credentials|5
+port_scan|13
+tracker_dns|7
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk0p2  115G   14G   97G  13% /

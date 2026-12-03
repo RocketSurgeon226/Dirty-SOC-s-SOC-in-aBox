@@ -8,3 +8,11 @@ eve.json
 tests/pcaps/*.pcap
 .env
 dashboard/device_names.json
+dashboard/acknowledged.json
+threat_intel/malicious_domains.txt
+threat_intel/malicious_ips.txt
+threat_intel/feed_status.json
+*.db-shm
+*.db-wal
+data/test_eve.json
+source/

@@ -1,0 +1,4 @@
+     66 SURICATA HTTP Request unrecognized authorization method
+      9 ET INFO GNU/Linux APT User-Agent Outbound likely related to package management
+      3 ET INFO DNS Query to Cloudflare Page Developer Domain (pages .dev)
+      1 SURICATA STREAM Packet with invalid timestamp

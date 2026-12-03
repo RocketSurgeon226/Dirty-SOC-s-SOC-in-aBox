@@ -1,16 +1,22 @@
 -- Owner: Adam — Lua script that flags plaintext credential submissions.
 -- Called by sid 9000002 in plaintext_creds.rules. Returns 1 only when a password field
--- carries a non-empty value in an unencrypted HTTP request body (form or JSON).
--- The body is only inspected in memory; nothing from it is logged or written anywhere.
+-- carries non-empty value in unencrypted HTTP request body (form or JSON).
+-- Suricata 8: reads the body through the suricata.http library (sticky buffers are not
+-- passed to lua: keywords).
+
+local http = require("suricata.http")
 
 function init(args)
-    local needs = {}
-    needs["http.request_body"] = tostring(true)
-    return needs
+    return {}
 end
 
 function match(args)
-    local chunks = HttpGetRequestBody()
+    local tx = http.get_tx()
+    if tx == nil then
+        return 0
+    end
+
+    local chunks = tx:request_body()
     if chunks == nil then
         return 0
     end

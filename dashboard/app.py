@@ -8,9 +8,12 @@ Run it (from the repo root):
 
 Then open http://localhost:8080  (the host and port come from config/settings.yaml when it loads).
 
-Pages:   /  (alerts)      /devices  (every device, rename)      /setup  (name new devices)
+Pages:   /  (home)   /devices  (every device, rename)   /history  (handled alerts)   /setup  (name new devices)
 API:     GET /api/state (everything)    GET /api/alerts   GET /api/devices   GET /api/health
-         POST /api/devices/<mac>/name   POST /api/devices/<mac>/skip   POST /api/cards/<id>/ack
+         POST /api/devices/<mac>/name   POST /api/devices/<mac>/skip
+         POST /api/cards/<id>/ack ("Got it")   POST /api/cards/<id>/unack ("Not fixed yet")
+         POST /api/cards/<id>/normal ("This is normal for this device")
+         POST /api/mutes/remove {"device_key", "category"} (undo that, from the Devices page)
 """
 
 import argparse
@@ -48,9 +51,19 @@ def devices():
     return render_template("devices.html")
 
 
+@app.get("/history")
+def history():
+    return render_template("history.html")
+
+
 @app.get("/setup")
 def setup():
     return render_template("setup.html")
+
+
+@app.get("/privacy")
+def privacy():
+    return render_template("privacy.html")
 
 
 # --- Data ---------------------------------------------------------------------
@@ -100,14 +113,49 @@ def api_skip_device(mac):
 @app.post("/api/cards/<alert_id>/ack")
 def api_acknowledge(alert_id):
     """The household pressed "Got it" on a card."""
-    if not alert_id.replace("-", "").replace("_", "").isalnum() or len(alert_id) > 64:
+    return set_acknowledged(alert_id, True)
+
+
+@app.post("/api/cards/<alert_id>/unack")
+def api_unacknowledge(alert_id):
+    """The household pressed "Not fixed yet" on a handled card (or Undo after "Got it")."""
+    return set_acknowledged(alert_id, False)
+
+
+@app.post("/api/cards/<alert_id>/normal")
+def api_mark_normal(alert_id):
+    """The household said this alert is normal for this device: stop showing it."""
+    if not valid_alert_id(alert_id):
         return jsonify({"error": "not found"}), 404
     try:
-        ok = bridge.acknowledge_card(alert_id)
-    except NotImplementedError:
-        return jsonify({"error": "Acknowledging isn't connected"}), 501
+        ok = state.mark_normal(alert_id)
     except Exception as e:
-        print("acknowledge_card failed: %s" % e)
+        print("mark_normal failed: %s" % e)
+        return jsonify({"error": "Couldn't save that"}), 500
+    return jsonify({"ok": bool(ok)}), (200 if ok else 404)
+
+
+@app.post("/api/mutes/remove")
+def api_unmute():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("device_key"), str) \
+            or not isinstance(data.get("category"), str) or len(data["device_key"]) > 64:
+        return jsonify({"error": "Bad request"}), 400
+    ok = state.unmute(data["device_key"], data["category"])
+    return jsonify({"ok": bool(ok)}), (200 if ok else 404)
+
+
+def valid_alert_id(alert_id):
+    return alert_id.replace("-", "").replace("_", "").replace(":", "").isalnum() and len(alert_id) <= 64
+
+
+def set_acknowledged(alert_id, acknowledged):
+    if not valid_alert_id(alert_id):
+        return jsonify({"error": "not found"}), 404
+    try:
+        ok = state.set_acknowledged(alert_id, acknowledged, app.config["DEMO"], app.config["EVE_PATH"])
+    except Exception as e:
+        print("set_acknowledged failed: %s" % e)
         return jsonify({"error": "Couldn't save that"}), 500
     return jsonify({"ok": bool(ok)}), (200 if ok else 404)
 

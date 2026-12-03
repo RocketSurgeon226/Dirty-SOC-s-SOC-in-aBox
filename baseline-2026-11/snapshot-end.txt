@@ -1,0 +1,14 @@
+End snapshot: Fri Nov 27 09:19:12 PM CST 2026
+Last boot: 2026-11-17 14:35:46
+throttled=0x50000
+Undervoltage events since boot: 15721
+Rules: 53611
+Devices: 22
+Cards: 86
+outbound_volume|56
+port_scan|13
+tracker_dns|6
+new_device|6
+plaintext_credentials|4
+malicious_contact|1
+/dev/mmcblk0p2  115G   14G   97G  13% /

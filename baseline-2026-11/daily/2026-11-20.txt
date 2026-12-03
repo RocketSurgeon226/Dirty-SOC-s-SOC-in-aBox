@@ -1,0 +1,26 @@
+   1764 SURICATA HTTP Request unrecognized authorization method
+   1395 ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+    144 SURICATA STREAM ESTABLISHED packet out of window
+    116 SURICATA STREAM Packet with invalid ack
+    115 SURICATA STREAM ESTABLISHED invalid ack
+     71 ET INFO External IP Lookup Domain in DNS Lookup (checkip .amazonaws .com)
+     41 ET INFO Observed DNS Query to .world TLD
+     15 SURICATA STREAM excessive retransmissions
+      8 ET INFO GNU/Linux APT User-Agent Outbound likely related to package management
+      5 SURICATA STREAM Packet with invalid timestamp
+      5 SURICATA HTTP unable to match response to request
+      5 ET INFO DNS Query to Cloudflare Page Developer Domain (pages .dev)
+      4 SURICATA STREAM FIN out of window
+      4 SURICATA STREAM FIN invalid ack
+      4 ET INFO Session Traversal Utilities for NAT (STUN Binding Response)
+      4 ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+      2 SURICATA HTTP Response excessive header repetition
+      2 ET DNS Query for .to TLD
+      1 SURICATA STREAM SHUTDOWN RST invalid ack
+      1 SOCBOX Port scan - TCP SYN sweep
+      1 ET INFO Observed Discord Service Domain (discord .com) in TLS SNI
+      1 ET INFO Observed Discord Domain in DNS Lookup (discord .com)
+      1 ET INFO Observed Discord Domain (discord .com in TLS SNI)
+      1 ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup
+      1 ET INFO Discord Chat Service Domain in DNS Lookup (discord .com)
+      1 ET INFO Android Device Connectivity Check
