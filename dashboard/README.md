@@ -42,6 +42,8 @@ and `--eve` override them. Check the connection to the analysis service any time
 | `templates/devices.html` | Every device, with rename |
 | `templates/history.html` | History: alerts marked as handled in the last 30 days, with "Not fixed yet" |
 | `templates/setup.html` | First-connect flow: name the devices that are new |
+| `templates/privacy.html` | What we see: what the box does and doesn't collect |
+| `templates/settings.html` | Settings (colors, text size, home-page options, about this box) and the "How to set it up" guide |
 | `templates/base.html` | Shared top bar and navigation |
 | `static/js/app.js` | Draws all three pages and runs the naming form |
 | `static/css/style.css` | Styles. Red/amber/green are used only for severity |
@@ -49,7 +51,8 @@ and `--eve` override them. Check the connection to the analysis service any time
 
 ## API
 
-`GET /api/state` (everything), `/api/alerts`, `/api/devices`, `/api/health`.
+`GET /api/state` (everything), `/api/alerts`, `/api/devices`, `/api/health`,
+`/api/about` (read-only facts for the Settings page; never the API key).
 `POST /api/devices/<mac>/name` with `{"name": "Kid's Xbox", "icon": "device-tv"}`,
 `POST /api/devices/<mac>/skip`, `POST /api/cards/<id>/ack` ("Got it"),
 `POST /api/cards/<id>/unack` ("Not fixed yet" / Undo).

@@ -9,7 +9,8 @@ Run it (from the repo root):
 Then open http://localhost:8080  (the host and port come from config/settings.yaml when it loads).
 
 Pages:   /  (home)   /devices  (every device, rename)   /history  (handled alerts)   /setup  (name new devices)
-API:     GET /api/state (everything)    GET /api/alerts   GET /api/devices   GET /api/health
+         /privacy  (what we see)   /settings  (display settings, about this box, how to set it up)
+API:     GET /api/state (everything)    GET /api/alerts   GET /api/devices   GET /api/health   GET /api/about
          POST /api/devices/<mac>/name   POST /api/devices/<mac>/skip
          POST /api/cards/<id>/ack ("Got it")   POST /api/cards/<id>/unack ("Not fixed yet")
          POST /api/cards/<id>/normal ("This is normal for this device")
@@ -20,7 +21,7 @@ import argparse
 import os
 import sys
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, url_for
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -33,6 +34,18 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4096  # names are tiny; refuse anything bigger
 app.config["DEMO"] = os.environ.get("SOC_DEMO") == "1"
 app.config["EVE_PATH"] = os.environ.get("SOC_EVE") or "/var/log/suricata/eve.json"
+
+
+@app.context_processor
+def versioned_static():
+    """static_url('js/app.js') adds the file's change time, so browsers fetch a new copy after an edit."""
+    def static_url(filename):
+        try:
+            v = int(os.path.getmtime(os.path.join(app.static_folder, filename)))
+        except OSError:
+            v = 0
+        return url_for("static", filename=filename, v=v)
+    return {"static_url": static_url}
 
 
 def current_state():
@@ -66,6 +79,11 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.get("/settings")
+def settings_page():
+    return render_template("settings.html")
+
+
 # --- Data ---------------------------------------------------------------------
 
 @app.get("/api/state")
@@ -86,6 +104,20 @@ def api_devices():
 @app.get("/api/health")
 def api_health():
     return jsonify(current_state()["health"])
+
+
+@app.get("/api/about")
+def api_about():
+    """Read-only facts about this box for the Settings page. Never includes the API key itself."""
+    s = None if app.config["DEMO"] else bridge.settings()
+    return jsonify({
+        "demo": app.config["DEMO"],
+        "settings_loaded": s is not None,
+        "alerts_kept_days": s.retention.days if s else 30,
+        "log_kept_days": 7,
+        "ai_wording": ("on" if s.llm.usable else "no_key" if s.llm.enabled else "off") if s else "off",
+        "port": s.dashboard.port if s else 8080,
+    })
 
 
 # --- Actions ------------------------------------------------------------------

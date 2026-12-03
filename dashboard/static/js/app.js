@@ -2,11 +2,21 @@
 // SOC-In-a-Box dashboard script (Owner: Aron).
 //
 // One script for all three pages. It asks the server for fresh data every few seconds and
-// draws the page named in <body data-page="...">: "alerts", "devices" or "setup".
+// draws the page named in <body data-page="...">: "alerts", "devices", "history", "setup" or "settings".
 // Everything that comes from the network is shown with textContent, never as HTML.
 
 var API = "";
-var POLL_MS = 5000;
+
+// Choices from the Settings page, saved in this browser. Storage can be blocked (private windows):
+// then everything just uses its default.
+function pref(key, fallback) {
+  try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+}
+function setPref(key, value) {
+  try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (e) {}
+}
+var POLL_CHOICES = ["5000", "30000", "60000"];
+var POLL_MS = Number(POLL_CHOICES.indexOf(pref("refresh", "5000")) >= 0 ? pref("refresh", "5000") : "5000");
 var PAGE = (document.body.dataset && document.body.dataset.page) || "alerts";
 
 // What the naming form offers: label -> icon.
@@ -378,7 +388,7 @@ function alertCard(a, opts) {
       var ol = el("ol");
       steps.forEach(function (s) { ol.appendChild(el("li", "", s)); });
       help.appendChild(ol);
-      help.appendChild(stillNeedHelp(a));
+      if (pref("ask-ai", "1") !== "0") help.appendChild(stillNeedHelp(a));
       card.appendChild(help);
     }
   }
@@ -651,7 +661,7 @@ function renderAlertsPage() {
     line.appendChild(el("span", "muted", "This happens to almost every home connection. Nothing to do."));
     mb.appendChild(line);
   }
-  if (minor.length) {
+  if (minor.length && pref("show-minor", "1") !== "0") {
     var fyi = expander("minor", "FYI: " + minor.length + " minor note" + (minor.length === 1 ? "" : "s") +
                        " (nothing you need to do)", "more minor");
     var fyiList = el("div", "alert-list");
@@ -841,7 +851,115 @@ function render() {
   if (PAGE === "devices") renderDevicesPage();
   else if (PAGE === "history") renderHistoryPage();
   else if (PAGE === "setup") renderSetupPage();
+  else if (PAGE === "settings") renderSettingsPage();
   else renderAlertsPage();
+}
+
+// ---- Settings page -------------------------------------------------------------------
+
+// Only the device count needs the live data; the controls are set up once, below.
+function renderSettingsPage() {
+  var n = state.devices.length;
+  byId("about-devices").textContent = n + " device" + (n === 1 ? "" : "s");
+  if (state.source === "demo") byId("about-mode").textContent = "Demo mode: showing sample data, not your network";
+  else if (notWatching() || state.stale) byId("about-mode").textContent = "Not watching right now (see \u201cIf something's wrong\u201d)";
+  else byId("about-mode").textContent = "Watching your network";
+}
+
+function applyTheme(choice) {
+  var dark = choice === "dark" ||
+    (choice === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  renderThemeToggle();
+}
+
+// "Match my device" follows the phone or computer when it switches between light and dark.
+if (window.matchMedia) {
+  var darkQuery = matchMedia("(prefers-color-scheme: dark)");
+  var onSchemeChange = function () { if (pref("theme", "light") === "auto") applyTheme("auto"); };
+  if (darkQuery.addEventListener) darkQuery.addEventListener("change", onSchemeChange);
+  else if (darkQuery.addListener) darkQuery.addListener(onSchemeChange);
+}
+
+function setupSettingsPage() {
+  if (PAGE !== "settings") return;
+
+  // Two tabs: Settings and How to set it up. #how-to-set-up in the address opens the guide.
+  var tabs = [byId("tab-prefs"), byId("tab-guide")];
+  function showTab(which, focus) {
+    tabs.forEach(function (t) {
+      var on = t === which;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      byId(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) which.focus();
+    history.replaceState(null, "", which.id === "tab-guide" ? "#how-to-set-up" : location.pathname);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { showTab(t); });
+    t.addEventListener("keydown", function (e) {   // arrow keys move between tabs
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); showTab(tabs[1 - i], true); }
+    });
+  });
+  if (location.hash === "#how-to-set-up") showTab(tabs[1]);
+
+  function radios(name, current, onPick) {
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+      r.checked = r.value === current;
+      r.addEventListener("change", function () { if (r.checked) onPick(r.value); });
+    });
+  }
+  radios("theme", pref("theme", "light"), function (v) { setPref("theme", v); applyTheme(v); flash("Colors saved."); });
+  radios("text-size", pref("text-size", "normal"), function (v) {
+    setPref("text-size", v === "normal" ? null : v);
+    if (v === "normal") document.documentElement.removeAttribute("data-text");
+    else document.documentElement.setAttribute("data-text", v);
+    flash("Text size saved.");
+  });
+  radios("refresh", String(POLL_MS), function (v) {
+    setPref("refresh", v === "5000" ? null : v);
+    flash("Saved. It takes effect the next time a page opens.");
+  });
+
+  function toggle(id, key, onMsg, offMsg) {
+    var box = byId(id);
+    box.checked = pref(key, "1") !== "0";
+    box.addEventListener("change", function () {
+      setPref(key, box.checked ? null : "0");
+      flash(box.checked ? onMsg : offMsg);
+    });
+  }
+  toggle("pref-minor", "show-minor", "Minor notes will show on your home page.", "Minor notes are hidden from your home page.");
+  toggle("pref-ask-ai", "ask-ai", "The \u201cAsk AI\u201d button is back.", "The \u201cAsk AI\u201d button is hidden.");
+
+  byId("pref-welcome").addEventListener("click", function () {
+    setPref("welcome-hide", null);
+    try { sessionStorage.removeItem("welcome-seen"); } catch (e) {}
+    var hide = byId("welcome-hide");
+    if (hide) hide.checked = false;
+    openWelcome();
+  });
+  byId("pref-reset").addEventListener("click", function () {
+    ["theme", "text-size", "refresh", "show-minor", "ask-ai", "welcome-hide"].forEach(function (k) { setPref(k, null); });
+    location.reload();
+  });
+
+  byId("guide-address").textContent = location.protocol + "//" + location.host;
+  byId("about-address").textContent = location.protocol + "//" + location.host;
+
+  fetch(API + "/api/about", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    .then(function (a) {
+      byId("about-alerts").textContent = a.alerts_kept_days + " days";
+      byId("about-log").textContent = a.log_kept_days + " days";
+      byId("about-ai").textContent = a.ai_wording === "on" ? "On: alerts are reworded more naturally"
+        : a.ai_wording === "no_key" ? "Turned on, but no API key is set, so built-in wording is used"
+        : "Off: alerts use the built-in wording";
+    })
+    .catch(function () {
+      ["about-alerts", "about-log", "about-ai"].forEach(function (id) { byId(id).textContent = "Couldn't check"; });
+    });
 }
 
 //Dark mode
@@ -861,18 +979,20 @@ var themeBtn = byId("theme-toggle");
 if (themeBtn) {
   themeBtn.addEventListener("click", function () {
     var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("theme", next); } catch (e) {}   //private windows can refuse; it still switches
-    renderThemeToggle();
+    setPref("theme", next);   //private windows can refuse; it still switches
+    applyTheme(next);
+    document.querySelectorAll('input[name="theme"]').forEach(function (r) { r.checked = r.value === next; });
   });
 }
 renderThemeToggle();
 
-//Welcome screen: base.html decides before the page draws whether to show it (data-welcome)
-(function () {
+//Welcome screen: base.html decides before the page draws whether to show it (data-welcome).
+//Settings' "Show it again" opens it on the spot with openWelcome().
+function openWelcome() {
   var root = document.documentElement;
   var box = byId("welcome");
-  if (!box || !root.hasAttribute("data-welcome")) return;
+  if (!box) return;
+  root.setAttribute("data-welcome", "");
   var go = byId("welcome-go");
   var hide = byId("welcome-hide");
   var before = document.activeElement;
@@ -884,6 +1004,7 @@ renderThemeToggle();
     } catch (e) {}   //storage can be blocked; it just shows again next time
     root.removeAttribute("data-welcome");
     document.removeEventListener("keydown", onKey);
+    if (closeWelcome) { closeWelcome(); closeWelcome = null; }
     if (before && before.focus) before.focus();
   }
   function onKey(e) {
@@ -895,11 +1016,18 @@ renderThemeToggle();
       items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
     }
   }
+  function onBackdrop(e) { if (e.target === box) close(); }
   go.addEventListener("click", close);
-  box.addEventListener("click", function (e) { if (e.target === box) close(); });
+  box.addEventListener("click", onBackdrop);
   document.addEventListener("keydown", onKey);
   go.focus();
-})();
+  closeWelcome = function () {   //unhook so opening it again doesn't stack handlers
+    go.removeEventListener("click", close);
+    box.removeEventListener("click", onBackdrop);
+  };
+}
+var closeWelcome = null;
+if (document.documentElement.hasAttribute("data-welcome")) openWelcome();
 
 // ---- Talking to the server ----------------------------------------------------------
 
@@ -918,5 +1046,6 @@ function refresh() {
     .catch(function () { setStatus("down", "Can't reach the box. Check it's plugged in."); });
 }
 
+setupSettingsPage();
 refresh();
 setInterval(refresh, POLL_MS);

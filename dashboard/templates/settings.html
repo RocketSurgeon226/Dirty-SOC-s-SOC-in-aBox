@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Settings · SOC-In-a-Box{% endblock %}
+{% block page %}settings{% endblock %}
+{% block main %}
+<!-- Settings (saved in this browser) and a plain-language setup guide. app.js wires up the controls. -->
+<main class="page-narrow settings">
+  <h1>Settings</h1>
+
+  <div class="tabs" role="tablist" aria-label="Settings sections">
+    <button class="tab" type="button" role="tab" id="tab-prefs" aria-controls="panel-prefs" aria-selected="true">Settings</button>
+    <button class="tab" type="button" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="false" tabindex="-1">How to set it up</button>
+  </div>
+  <div id="flash" class="flash" hidden></div>
+
+  <!-- ===== Settings ===== -->
+  <section id="panel-prefs" role="tabpanel" aria-labelledby="tab-prefs">
+    <p class="lead">These choices are saved in this browser only, so each phone or computer can have its own.</p>
+
+    <div class="setting-group">
+      <h2>How it looks</h2>
+      <fieldset class="setting">
+        <legend>Colors</legend>
+        <div class="segmented">
+          <label><input type="radio" name="theme" value="light"> Light</label>
+          <label><input type="radio" name="theme" value="dark"> Dark</label>
+          <label><input type="radio" name="theme" value="auto"> Match my device</label>
+        </div>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>Text size</legend>
+        <div class="segmented">
+          <label><input type="radio" name="text-size" value="normal"> Normal</label>
+          <label><input type="radio" name="text-size" value="large"> Large</label>
+          <label><input type="radio" name="text-size" value="larger"> Larger</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="setting-group">
+      <h2>Home page</h2>
+      <label class="setting switch-row">
+        <span><strong>Show minor notes</strong>
+          <span class="muted small">Low-priority alerts under “FYI” that need nothing from you.</span></span>
+        <input type="checkbox" id="pref-minor" role="switch">
+      </label>
+      <label class="setting switch-row">
+        <span><strong>Show “Still need help? Ask AI”</strong>
+          <span class="muted small">A button under each alert's steps that opens Google with the alert's wording. Turn it off if you'd rather nothing leaves the box.</span></span>
+        <input type="checkbox" id="pref-ask-ai" role="switch">
+      </label>
+      <fieldset class="setting">
+        <legend>Check for new alerts</legend>
+        <div class="segmented">
+          <label><input type="radio" name="refresh" value="5000"> Every 5 seconds</label>
+          <label><input type="radio" name="refresh" value="30000"> Every 30 seconds</label>
+          <label><input type="radio" name="refresh" value="60000"> Every minute</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="setting-group">
+      <h2>Welcome screen</h2>
+      <div class="setting switch-row">
+        <span class="muted small">See the welcome screen again the next time a page opens.</span>
+        <button class="btn" type="button" id="pref-welcome">Show it again</button>
+      </div>
+      <div class="setting switch-row">
+        <span class="muted small">Put every setting on this page back the way it started.</span>
+        <button class="btn" type="button" id="pref-reset">Reset settings</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h2>About this box</h2>
+      <dl class="about" id="about">
+        <dt>Status</dt><dd id="about-mode">Checking…</dd>
+        <dt>Dashboard address</dt><dd id="about-address">…</dd>
+        <dt>Devices it knows</dt><dd id="about-devices">…</dd>
+        <dt>Alerts are kept for</dt><dd id="about-alerts">…</dd>
+        <dt>Network log is kept for</dt><dd id="about-log">…</dd>
+        <dt>AI wording for alerts</dt><dd id="about-ai">…</dd>
+      </dl>
+      <p class="muted small">These are set on the box itself by whoever installed it
+        (in <code>config/settings.yaml</code>). See “How to set it up” for details.</p>
+    </div>
+  </section>
+
+  <!-- ===== How to set it up: plain words, no jargon. The one technical word ("Mirroring") is explained where it's used. ===== -->
+  <section id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <p class="lead">This box keeps an eye on your home internet and tells you if something looks wrong.
+      Setting it up takes about 15 minutes. You don't need to know anything about computers.</p>
+
+    <div class="setting-group">
+      <h2>What's in the box</h2>
+      <ul class="guide-list">
+        <li><strong>The SOC-In-a-Box</strong>: the small computer, and its power plug.</li>
+        <li><strong>The switch</strong>: a small box with a row of sockets for internet cables.</li>
+        <li><strong>Internet cables</strong>: the ones with clear plastic ends that click in.</li>
+      </ul>
+    </div>
+
+    <div class="setting-group">
+      <h2>Set it up in 7 steps</h2>
+      <ol class="guide-steps">
+        <li><strong>Plug the switch into your router.</strong>
+          Your router is the box from your internet company, usually with blinking lights.
+          Use a cable to connect any free socket on the router to any socket on the switch.</li>
+        <li><strong>Plug your devices into the switch.</strong>
+          Anything you want watched, like a computer or TV, gets its cable moved from the router to the switch.</li>
+        <li><strong>Turn on “Mirroring” for the box.</strong>
+          This lets the box see a copy of your internet traffic, so it can spot problems.
+          Open the switch's settings (its paper guide shows how), pick the socket you'll plug the box into,
+          and set it to <em>Mirroring</em>. Only choose your own devices to watch.</li>
+        <li><strong>Plug in the SOC-In-a-Box.</strong>
+          Connect it to that socket on the switch with a cable, then plug in its power. Wait 2 minutes.</li>
+        <li><strong>Open this page on your phone or computer.</strong>
+          Make sure you're on your home Wi-Fi, then go to <code id="guide-address">this page's address</code>.
+          Save it as a bookmark.</li>
+        <li><strong>Name your devices.</strong>
+          Go to <a class="link" href="/devices">Devices</a> and give each one a name you'd recognize, like “Mom's laptop”.</li>
+        <li><strong>Check it's on.</strong>
+          The top right corner should say <em>Watching</em> with a green dot. That's it, you're done!</li>
+      </ol>
+    </div>
+
+    <div class="setting-group">
+      <h2>What the colors mean</h2>
+      <ul class="guide-list">
+        <li><strong class="cue-serious">Red:</strong> act now. Do the one thing the alert tells you.</li>
+        <li><strong class="cue-maybe">Amber:</strong> take a look today.</li>
+        <li><strong class="cue-calm">Green:</strong> just so you know. Nothing to do.</li>
+      </ul>
+      <p class="small muted">When you've dealt with an alert, press <em>Got it</em>.</p>
+    </div>
+
+    <div class="setting-group">
+      <h2>Something not working?</h2>
+      <details class="help">
+        <summary>This page won't open</summary>
+        <ol>
+          <li>Make sure your phone or computer is on your home Wi-Fi, not mobile data.</li>
+          <li>Unplug the box's power, wait 10 seconds, and plug it back in.</li>
+        </ol>
+      </details>
+      <details class="help">
+        <summary>It says “Not watching right now”</summary>
+        <ol>
+          <li>Push both ends of the cable between the box and the switch in until they click.</li>
+          <li>Unplug the box's power, wait 10 seconds, and plug it back in.</li>
+        </ol>
+      </details>
+      <details class="help">
+        <summary>A device isn't on the list</summary>
+        <ol>
+          <li>Only things plugged into the switch show up.</li>
+          <li>Use the device for a minute, like opening a website, and it will appear.</li>
+        </ol>
+      </details>
+      <p class="small muted">Still stuck? Ask whoever installed the box. The technical steps are in the project's README file.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}

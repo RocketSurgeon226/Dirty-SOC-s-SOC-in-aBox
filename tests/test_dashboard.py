@@ -299,6 +299,21 @@ def test_privacy_page_renders(demo):
     assert r.status_code == 200 and "What this box can and can" in r.get_data(as_text=True)
 
 
+def test_settings_page_renders(demo):
+    r = demo.get("/settings")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and 'data-page="settings"' in html
+    assert "How to set it up" in html and 'href="/settings"' in html
+
+
+def test_about_reports_box_facts_without_secrets(demo):
+    about = demo.get("/api/about").get_json()
+    assert about["demo"] is True
+    assert about["ai_wording"] in ("on", "off", "no_key")
+    assert isinstance(about["alerts_kept_days"], int) and isinstance(about["port"], int)
+    assert "api_key" not in str(about).lower()
+
+
 def test_internet_scans_are_not_called_internal_in_basic_alerts():
     assert state.is_home_ip("192.168.1.5") and not state.is_home_ip("203.0.113.9")
     assert state.looks_like_router("10.4.20.1") and not state.looks_like_router("8.8.8.1")

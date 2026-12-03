@@ -264,3 +264,37 @@
   @media (prefers-reduced-motion: reduce) { .welcome-card { animation: none; } }
   @media (max-width: 480px) { .welcome-card { padding: 1.5rem 1.25rem 1.25rem; }
     .welcome-go { width: 100%; } }
+
+  /* --- Settings page: larger text (set on <html> by base.html), tabs, setting rows, setup guide --- */
+  :root[data-text="large"] { font-size: 112.5%; }
+  :root[data-text="larger"] { font-size: 125%; }
+  .tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.2rem; }
+  .tab { background: transparent; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    font-family: inherit; font-size: .92rem; color: var(--ink-soft); padding: .5rem .9rem; cursor: pointer; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+  .tab:focus-visible { outline: 2px solid var(--blue-line); outline-offset: 2px; }
+  .settings .lead { margin-top: 0; }
+  .setting-group { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  .setting-group h2 { margin-bottom: .6rem; }
+  .setting { border: none; margin: 0; padding: .6rem 0; border-top: 1px solid var(--divider); }
+  .setting-group h2 + .setting { border-top: none; padding-top: 0; }
+  .setting legend { font-weight: 600; font-size: .9rem; padding: 0; margin-bottom: .4rem; float: left; width: 100%; }
+  .segmented { clear: both; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .segmented label { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; cursor: pointer;
+    border: 1px solid var(--border); border-radius: var(--radius); padding: .3rem .75rem; }
+  .segmented label:has(input:checked) { border-color: var(--ink-soft); background: var(--neutral-bg); font-weight: 600; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; }
+  .switch-row > span { display: flex; flex-direction: column; font-size: .9rem; }
+  .switch-row input[type="checkbox"] { width: 1.15rem; height: 1.15rem; flex: none; cursor: pointer; }
+  .switch-row .btn { flex: none; }
+  .about { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.2rem; margin: 0 0 .6rem; font-size: .9rem; }
+  .about dt { color: var(--ink-soft); }
+  .about dd { margin: 0; }
+  .settings code { background: var(--neutral-bg); border-radius: var(--radius-sm); padding: 0 .3rem; font-size: .85em; }
+  .guide-steps, .guide-list { margin: 0; padding-left: 1.3rem; font-size: .9rem; }
+  .guide-steps li, .guide-list li { margin-bottom: .55rem; }
+  .guide-steps strong { display: block; }
+  .settings .help { margin-top: .3rem; }
+  @media (max-width: 480px) { .about { grid-template-columns: 1fr; } .about dd { margin-bottom: .4rem; } }
