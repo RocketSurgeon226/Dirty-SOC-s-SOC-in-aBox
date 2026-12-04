@@ -583,7 +583,7 @@ function renderSummary(counts) {
   var headline, sub, tone;
   if (counts.high) {
     headline = things(counts.high, "needs", "need") + " your attention";
-    sub = "Start with the card marked “Act now”." +
+    sub = "Start with the card at the top." +
       (counts.medium ? " " + things(counts.medium, "is", "are") + " also worth a look." : "");
     tone = "red";
   } else if (counts.medium) {
@@ -616,6 +616,23 @@ function renderSummary(counts) {
   byId("trend-caption").hidden = byId("trend").hidden;
 }
 
+var SEVERITY_WORDS = { high: "Act now", medium: "Worth checking", low: "Just so you know" };
+var SEVERITY_RANK = { high: 0, medium: 1, low: 2 };
+
+// One line for an alert waiting its turn: what it is and which device. Opening it shows the full card.
+function compactRow(m) {
+  var row = expander(m.key, "", "queue-row severity-" + m.severity);
+  var sum = row.querySelector("summary");
+  sum.appendChild(el("span", "badge badge-" + m.severity, m.badge));
+  var text = el("span", "queue-text");
+  text.appendChild(el("strong", "", m.who + ": "));
+  text.appendChild(document.createTextNode(m.what));
+  sum.appendChild(text);
+  sum.appendChild(el("span", "queue-open small"));   // "Open" / "Close" comes from the CSS
+  row.appendChild(m.card);
+  return row;
+}
+
 function renderAlertsPage() {
   var list = byId("alert-list");
   var main = [], minor = [], probes = [];   // minor: "just so you know", folded away so they don't compete
@@ -631,22 +648,38 @@ function renderAlertsPage() {
     if (a.category === "port_scan" && (!a.direction || a.direction === "inbound")) { probes.push(a); return; }
     if (a.severity === "low") { minor.push(a); return; }
     counts[a.severity]++;
-    main.push(alertCard(a));
+    main.push({ card: alertCard(a), key: "a-" + a.id, severity: a.severity,
+                badge: SEVERITY_WORDS[a.severity], who: a.device_name, what: a.description });
   });
   pendingNaming().forEach(function (d) {
     if (hasNameCard[d.mac]) return;   // its new-device card already has the form
     counts.medium++;
-    main.push(namingCard(d));
+    main.push({ card: namingCard(d), key: "d-" + d.mac, severity: "medium",
+                badge: "New device", who: d.name, what: "A new device joined your network." });
   });
+  // Most urgent first; sort() keeps the server's order (newest first) within each level.
+  function rank(m) { return m.severity in SEVERITY_RANK ? SEVERITY_RANK[m.severity] : 9; }   // high is 0, so no "||"
+  main.sort(function (x, y) { return rank(x) - rank(y); });
 
-  main.slice(0, HOME_LIMIT).forEach(function (c) { list.appendChild(c); });
-  if (main.length > HOME_LIMIT) {
-    var rest = main.length - HOME_LIMIT;
-    var fold = expander("ongoing", "Ongoing: " + rest + " more worth checking", "more ongoing");
-    var inner = el("div", "alert-list");
-    main.slice(HOME_LIMIT).forEach(function (c) { inner.appendChild(c); });
-    fold.appendChild(inner);
-    list.appendChild(fold);
+  if (pref("one-at-a-time", "1") === "0") {   // Settings: show every card in full
+    main.slice(0, HOME_LIMIT).forEach(function (m) { list.appendChild(m.card); });
+    if (main.length > HOME_LIMIT) {
+      var rest = main.length - HOME_LIMIT;
+      var fold = expander("ongoing", "Ongoing: " + rest + " more worth checking", "more ongoing");
+      var inner = el("div", "alert-list");
+      main.slice(HOME_LIMIT).forEach(function (m) { inner.appendChild(m.card); });
+      fold.appendChild(inner);
+      list.appendChild(fold);
+    }
+  } else if (main.length) {
+    // One thing at a time: the most urgent card in full, the rest as one-line rows that open on click.
+    list.appendChild(el("h2", "queue-heading", "Start here"));
+    list.appendChild(main[0].card);
+    if (main.length > 1) {
+      var n = main.length - 1;
+      list.appendChild(el("h2", "queue-heading", "Next up \u00b7 " + n + (n === 1 ? " more" : " more, one at a time")));
+      main.slice(1).forEach(function (m) { list.appendChild(compactRow(m)); });
+    }
   }
   if (!list.firstChild) {   // keeps the left column from looking empty next to the grade
     list.appendChild(el("div", "card quiet muted", "No open alerts in the last 7 days."));
@@ -931,6 +964,7 @@ function setupSettingsPage() {
     });
   }
   toggle("pref-minor", "show-minor", "Minor notes will show on your home page.", "Minor notes are hidden from your home page.");
+  toggle("pref-one", "one-at-a-time", "Alerts will show one at a time.", "Every alert will show in full.");
   toggle("pref-ask-ai", "ask-ai", "The \u201cAsk AI\u201d button is back.", "The \u201cAsk AI\u201d button is hidden.");
 
   byId("pref-welcome").addEventListener("click", function () {
@@ -941,7 +975,7 @@ function setupSettingsPage() {
     openWelcome();
   });
   byId("pref-reset").addEventListener("click", function () {
-    ["theme", "text-size", "refresh", "show-minor", "ask-ai", "welcome-hide"].forEach(function (k) { setPref(k, null); });
+    ["theme", "text-size", "refresh", "show-minor", "ask-ai", "one-at-a-time", "welcome-hide"].forEach(function (k) { setPref(k, null); });
     location.reload();
   });
 

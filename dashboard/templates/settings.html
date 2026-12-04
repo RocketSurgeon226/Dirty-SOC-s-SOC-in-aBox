@@ -39,6 +39,11 @@
     <div class="setting-group">
       <h2>Home page</h2>
       <label class="setting switch-row">
+        <span><strong>Show alerts one at a time</strong>
+          <span class="muted small">The most important alert shows in full, and the rest wait below as short lines you can open. Turn off to see every alert in full.</span></span>
+        <input type="checkbox" id="pref-one" role="switch">
+      </label>
+      <label class="setting switch-row">
         <span><strong>Show minor notes</strong>
           <span class="muted small">Low-priority alerts under “FYI” that need nothing from you.</span></span>
         <input type="checkbox" id="pref-minor" role="switch">
@@ -94,8 +99,8 @@
       <h2>What's in the box</h2>
       <ul class="guide-list">
         <li><strong>The SOC-In-a-Box</strong>: the small computer, and its power plug.</li>
-        <li><strong>The switch</strong>: a small box with a row of sockets for internet cables.</li>
-        <li><strong>Internet cables</strong>: the ones with clear plastic ends that click in.</li>
+        <li><strong>The switch</strong>: a small box with a row of sockets for Ethernet cables.</li>
+        <li><strong>Ethernet cables</strong>: the ones with clear plastic ends that click in.</li>
       </ul>
     </div>
 
@@ -104,7 +109,7 @@
       <ol class="guide-steps">
         <li><strong>Plug the switch into your router.</strong>
           Your router is the box from your internet company, usually with blinking lights.
-          Use a cable to connect any free socket on the router to any socket on the switch.</li>
+          Use an Ethernet cable to connect any free socket on the router to any socket on the switch.</li>
         <li><strong>Plug your devices into the switch.</strong>
           Anything you want watched, like a computer or TV, gets its cable moved from the router to the switch.</li>
         <li><strong>Turn on “Mirroring” for the box.</strong>
@@ -112,7 +117,7 @@
           Open the switch's settings (its paper guide shows how), pick the socket you'll plug the box into,
           and set it to <em>Mirroring</em>. Only choose your own devices to watch.</li>
         <li><strong>Plug in the SOC-In-a-Box.</strong>
-          Connect it to that socket on the switch with a cable, then plug in its power. Wait 2 minutes.</li>
+          Connect it to that socket on the switch with an Ethernet cable, then plug in its power. Wait 2 minutes.</li>
         <li><strong>Open this page on your phone or computer.</strong>
           Make sure you're on your home Wi-Fi, then go to <code id="guide-address">this page's address</code>.
           Save it as a bookmark.</li>

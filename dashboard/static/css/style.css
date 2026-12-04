@@ -298,3 +298,23 @@
   .guide-steps strong { display: block; }
   .settings .help { margin-top: .3rem; }
   @media (max-width: 480px) { .about { grid-template-columns: 1fr; } .about dd { margin-bottom: .4rem; } }
+
+  /* --- Home page "one at a time": the top card in full, the rest as one-line rows that open --- */
+  .queue-heading { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: .4rem 0 -.2rem; }
+  .queue-heading ~ .queue-heading { margin-top: .9rem; }
+  .queue-row { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 3px; }
+  .queue-row.severity-high { border-left-color: var(--red-line); }
+  .queue-row.severity-medium { border-left-color: var(--amber-line); }
+  .queue-row.severity-low { border-left-color: var(--green-line); }
+  .queue-row > summary { display: flex; align-items: center; gap: .7rem; padding: .7rem 1rem; list-style: none; }
+  .queue-row > summary::-webkit-details-marker { display: none; }
+  .queue-row > summary:hover { background: var(--neutral-bg); }
+  .queue-row > summary:focus-visible { outline: 2px solid var(--blue-line); outline-offset: -2px; }
+  .queue-text { flex: 1; min-width: 0; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .queue-open { color: var(--ink-soft); font-weight: 600; flex: none; }
+  .queue-open::after { content: "Open \25BE"; }
+  .queue-row[open] > summary .queue-open::after { content: "Close \25B4"; }
+  .queue-row[open] > summary .queue-text { white-space: normal; }
+  .queue-row > .card { border: none; border-top: 1px solid var(--border); border-radius: 0; }
+  @media (max-width: 480px) { .queue-row > summary { flex-wrap: wrap; } .queue-text { flex-basis: 100%; order: 2; white-space: normal; } }
+  .queue-row > .card > .card-top .badge { visibility: hidden; }   /* the row above already shows it */
